@@ -1,0 +1,17 @@
+# Runtime / generated directories
+requests/
+cache/converted/
+cache/excel_images/
+logs/
+
+# Local/editor artifacts
+.DS_Store
+Thumbs.db
+*.swp
+*.tmp
+
+# Dependency directories (if regenerated via Composer)
+vendor/
+
+# Environment / secrets
+.env

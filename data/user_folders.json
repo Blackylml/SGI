@@ -1,0 +1,18 @@
+{
+  "assignments": [
+    {
+      "username": "user1",
+      "folders": [
+        "D:\\09 Seguridad y Medio Ambiente",
+        "D:\\08 Recursos Humanos"
+      ]
+    },
+    {
+      "username": "user2",
+      "folders": [
+        "D:\\02 Compras",
+        "D:\\01 Almacén"
+      ]
+    }
+  ]
+}

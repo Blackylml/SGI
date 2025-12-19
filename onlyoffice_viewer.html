@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OnlyOffice Viewer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: white;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .upload-form {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .upload-form input[type="file"] {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+            flex: 1;
+        }
+
+        .upload-form button {
+            padding: 8px 20px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .upload-form button:hover {
+            background: #45a049;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            background: white;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .viewer-container {
+            background: white;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            overflow: hidden;
+            display: none;
+        }
+
+        .viewer-container.active {
+            display: block;
+        }
+
+        #docEditor {
+            width: 100%;
+            height: 800px;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 12px;
+            border-radius: 3px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .error.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 OnlyOffice - Visor de Excel</h1>
+            <div class="upload-form">
+                <input type="file" id="fileInput" accept=".xls,.xlsx,.ods,.csv" placeholder="Selecciona un archivo Excel...">
+                <button onclick="uploadFile()">Abrir en OnlyOffice</button>
+            </div>
+        </div>
+
+        <div class="error" id="error"></div>
+        <div class="loading" id="loading">
+            <p>⏳ Cargando documento...</p>
+        </div>
+
+        <div id="docEditor" class="viewer-container"></div>
+    </div>
+
+    <script src="http://localhost:8888/web-apps/apps/api/documents/api.js"></script>
+
+    <script>
+        let currentFileUrl = null;
+
+        function showError(msg) {
+            const errorDiv = document.getElementById('error');
+            errorDiv.textContent = '❌ Error: ' + msg;
+            errorDiv.classList.add('show');
+            setTimeout(() => errorDiv.classList.remove('show'), 5000);
+        }
+
+        function uploadFile() {
+            const fileInput = document.getElementById('fileInput');
+            const file = fileInput.files[0];
+
+            if (!file) {
+                showError('Selecciona un archivo primero');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            document.getElementById('loading').classList.add('active');
+
+            fetch('/web/SGI%20-%20copia/onlyoffice_upload.php', {
+                method: 'POST',
+                body: formData
+            })
+            .then(r => r.json())
+            .then(data => {
+                document.getElementById('loading').classList.remove('active');
+
+                if (data.success) {
+                    currentFileUrl = data.url;
+                    openInOnlyOffice(data.filename, data.url);
+                } else {
+                    showError(data.error);
+                }
+            })
+            .catch(err => {
+                document.getElementById('loading').classList.remove('active');
+                showError(err.message);
+            });
+        }
+
+        function openInOnlyOffice(filename, fileUrl) {
+            const config = {
+                "documentType": getDocumentType(filename),
+                "document": {
+                    "title": filename,
+                    "url": fileUrl,
+                    "fileType": filename.split('.').pop(),
+                    "key": Date.now()
+                },
+                "editorConfig": {
+                    "mode": "view",
+                    "lang": "es"
+                }
+            };
+
+            if (window.DocsAPI && window.DocsAPI.DocEditor) {
+                new window.DocsAPI.DocEditor("docEditor", config);
+                document.getElementById('docEditor').classList.add('active');
+            } else {
+                showError('OnlyOffice API no está disponible');
+            }
+        }
+
+        function getDocumentType(filename) {
+            const ext = filename.split('.').pop().toLowerCase();
+            if (['xls', 'xlsx', 'ods', 'csv'].includes(ext)) {
+                return 'spreadsheet';
+            }
+            return 'text';
+        }
+
+        // Permitir cargar por drag & drop
+        document.addEventListener('dragover', e => {
+            e.preventDefault();
+            e.currentTarget.style.background = '#f0f0f0';
+        });
+
+        document.addEventListener('drop', e => {
+            e.preventDefault();
+            const file = e.dataTransfer.files[0];
+            document.getElementById('fileInput').files = e.dataTransfer.files;
+            uploadFile();
+        });
+    </script>
+</body>
+</html>

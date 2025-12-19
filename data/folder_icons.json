@@ -1,0 +1,148 @@
+{
+  "folders": {
+    "$recycle.bin": {
+      "name": "Papelera",
+      "color": "#FF6B6B",
+      "description": "Archivos eliminados",
+      "fontAwesome": "fa-trash"
+    },
+    "01 almacén": {
+      "name": "Almacén",
+      "color": "#A9DFBF",
+      "description": "Gestión de almacén e inventario",
+      "fontAwesome": "fa-warehouse"
+    },
+    "02 compras": {
+      "name": "Compras",
+      "color": "#F8B88B",
+      "description": "Gestión de compras y proveedores",
+      "fontAwesome": "fa-shopping-cart"
+    },
+    "03 control de calidad": {
+      "name": "Control de Calidad",
+      "color": "#FFD93D",
+      "description": "Control y aseguramiento de calidad",
+      "fontAwesome": "fa-check-double"
+    },
+    "04 mantenimiento": {
+      "name": "Mantenimiento",
+      "color": "#6BCB77",
+      "description": "Gestión de mantenimiento",
+      "fontAwesome": "fa-hammer"
+    },
+    "05 sgi": {
+      "name": "SGI",
+      "color": "#4D96FF",
+      "description": "Sistema de Gestión Integral",
+      "fontAwesome": "fa-shield-alt"
+    },
+    "06 producción": {
+      "name": "Producción",
+      "color": "#FF6B9D",
+      "description": "Gestión de producción",
+      "fontAwesome": "fa-industry"
+    },
+    "07 ventas": {
+      "name": "Ventas",
+      "color": "#82E0AA",
+      "description": "Gestión de ventas y pedidos",
+      "fontAwesome": "fa-dollar-sign"
+    },
+    "08 recursos humanos": {
+      "name": "Recursos Humanos",
+      "color": "#F1948A",
+      "description": "Gestión de personal",
+      "fontAwesome": "fa-users"
+    },
+    "09 seguridad y medio ambiente": {
+      "name": "Seguridad y Medio Ambiente",
+      "color": "#95E1D3",
+      "description": "Seguridad laboral y ambiental",
+      "fontAwesome": "fa-leaf"
+    },
+    "10 sistemas ti": {
+      "name": "Sistemas TI",
+      "color": "#85C1E2",
+      "description": "Tecnología e infraestructura",
+      "fontAwesome": "fa-server"
+    },
+    "normas iso": {
+      "name": "Normas ISO",
+      "color": "#D7BDE2",
+      "description": "Normas y certificaciones ISO",
+      "fontAwesome": "fa-certificate"
+    },
+    "otros": {
+      "name": "Otros",
+      "color": "#9B59B6",
+      "description": "Documentos varios",
+      "fontAwesome": "fa-folder"
+    },
+    "planeacion estrategica": {
+      "name": "Planeación Estratégica",
+      "color": "#3498DB",
+      "description": "Plan estratégico y objetivos",
+      "fontAwesome": "fa-chess"
+    },
+    "politica mision vision": {
+      "name": "Política Misión Visión",
+      "color": "#E74C3C",
+      "description": "Política, misión y visión empresarial",
+      "fontAwesome": "fa-compass"
+    },
+    "procedimientos sgi": {
+      "name": "Procedimientos SGI",
+      "color": "#27AE60",
+      "description": "Procedimientos del Sistema de Gestión Integral",
+      "fontAwesome": "fa-list-check"
+    },
+    "admin": {
+      "name": "Administración",
+      "color": "#FF6B6B",
+      "description": "Panel de administración",
+      "fontAwesome": "fa-cog"
+    },
+    "data": {
+      "name": "Datos",
+      "color": "#4ECDC4",
+      "description": "Archivos de datos",
+      "fontAwesome": "fa-database"
+    },
+    "downloads": {
+      "name": "Descargas",
+      "color": "#45B7D1",
+      "description": "Archivos descargados",
+      "fontAwesome": "fa-download"
+    },
+    "uploads": {
+      "name": "Cargas",
+      "color": "#FFA07A",
+      "description": "Archivos subidos",
+      "fontAwesome": "fa-upload"
+    },
+    "requests": {
+      "name": "Solicitudes",
+      "color": "#98D8C8",
+      "description": "Solicitudes y peticiones",
+      "fontAwesome": "fa-clipboard"
+    },
+    "logs": {
+      "name": "Registros",
+      "color": "#F7DC6F",
+      "description": "Registros del sistema",
+      "fontAwesome": "fa-file-lines"
+    },
+    "cache": {
+      "name": "Caché",
+      "color": "#BB8FCE",
+      "description": "Archivos temporales",
+      "fontAwesome": "fa-bolt"
+    },
+    "vendor": {
+      "name": "Librerías",
+      "color": "#85C1E2",
+      "description": "Librerías externas",
+      "fontAwesome": "fa-cube"
+    }
+  }
+}

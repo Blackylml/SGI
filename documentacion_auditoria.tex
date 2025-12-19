@@ -1,0 +1,384 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[spanish]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\geometry{margin=2.5cm}
+\onehalfspacing
+
+\lstdefinestyle{php}{
+    language=PHP,
+    backgroundcolor=\color{lightgray},
+    breaklines=true,
+    basicstyle=\ttfamily,
+    keywordstyle=\color{blue},
+    commentstyle=\color{green},
+    stringstyle=\color{red}
+}
+
+\lstdefinestyle{html}{
+    language=HTML,
+    backgroundcolor=\color{lightgray},
+    breaklines=true,
+    basicstyle=\ttfamily,
+    keywordstyle=\color{blue},
+    commentstyle=\color{green},
+    tagstyle=\color{blue}
+}
+
+\lstdefinestyle{javascript}{
+    language=JavaScript,
+    backgroundcolor=\color{lightgray},
+    breaklines=true,
+    basicstyle=\ttfamily,
+    keywordstyle=\color{blue},
+    commentstyle=\color{green},
+    stringstyle=\color{red}
+}
+
+\lstdefinestyle{css}{
+    language=CSS,
+    backgroundcolor=\color{lightgray},
+    breaklines=true,
+    basicstyle=\ttfamily,
+    keywordstyle=\color{blue},
+    commentstyle=\color{green},
+    stringstyle=\color{red}
+}
+
+\begin{document}
+
+\begin{titlepage}
+\begin{center}
+{\LARGE\bfseries Sistema de Gestión de Archivos}\\[2cm]
+{\large\bfseries Documentación Técnica para Auditoría}\\[2cm]
+{\large Tecnologías: PHP, HTML, CSS, JavaScript, PHPMailer, OnlyOffice, TailwindCSS}\\[2cm]
+{\large Fecha de generación: 19 de Diciembre de 2024}
+\end{center}
+\end{titlepage}
+
+\section{Alcance del Documento}
+
+Documentación técnica del sistema de gestión de archivos que abarca componentes backend PHP, vistas frontend integradas, scripts de mantenimiento del sistema, archivos de configuración y estructura de datos JSON. El análisis se limita a archivos de código fuente identificados y su funcionalidad observable.
+
+\section{Descripción General del Sistema}
+
+Sistema de gestión de archivos web desarrollado en PHP que proporciona exploración de directorios, solicitud de modificaciones, panel administrativo y visores de documentos integrados. El sistema persiste datos en archivos JSON y maneja solicitudes de usuarios mediante estructura de archivos y directorios. La arquitectura utiliza OnlyOffice para visualización de documentos y PHPMailer para notificaciones por correo electrónico.
+
+\section{Estructura del Proyecto}
+
+Organización de archivos con componentes principales en el directorio raíz, datos persistentes en carpeta data/, solicitudes en requests/, recursos en cache/ y uploads/, bibliotecas externas en vendor/. Scripts de mantenimiento (build_index.php, scan_system.php, cache_cleanup.php) para gestión de índices y limpieza. Visores especializados (view.php, onlyoffice_viewer.php) para diferentes formatos de archivo.
+
+\section{Componentes Backend (PHP)}
+
+\subsection{config.php}
+Configuración dinámica del sistema que detecta automáticamente la carpeta raíz del proyecto y genera URLs de acceso web. Contiene funciones auxiliares para obtener rutas del proyecto, construir URLs completas y definir constantes globales de configuración.
+
+\begin lstlisting[style=php]
+function getProjectRoot() {
+    $scriptPath = $_SERVER['SCRIPT_FILENAME'];
+    $dir = dirname($scriptPath);
+    return $dir;
+}
+\end lstlisting
+
+\subsection{index.php}
+Archivo principal del sistema que implementa explorador de archivos con funcionalidades de búsqueda, filtrado y solicitud de modificaciones. Gestiona navegación de directorios, previsualización de archivos y construcción de interfaz de usuario.
+
+\begin lstlisting[style=php]
+define('FILES_DIR', 'D:\\');
+define('REQUESTS_DIR', 'requests/');
+define('DB_FILE', 'data/file_manager.json');
+define('INDEX_FILE', 'data/file_index.json');
+\end lstlisting
+
+\subsection{admin.php}
+Panel administrativo del sistema que gestiona solicitudes de usuarios, procesa aprobaciones y rechazos, y envía notificaciones por correo electrónico. Implementa autenticación de administrador y operaciones de mantenimiento del sistema.
+
+\begin lstlisting[style=php]
+function sendNotificationEmail($type, $requestData, $recipientEmail = '') {
+    $mail = new PHPMailer(true);
+    try {
+        // Configuracion del servidor
+        // Configuracion de mensaje
+        // Envio de email
+    } catch (Exception $e) {
+        // Manejo de errores
+    }
+}
+\end lstlisting
+
+\subsection{view.php}
+Visor de documentos que detecta tipos de archivo y redirige a visores apropiados. Implementa detección de formatos de imagen y documentos compatibles con OnlyOffice para visualización especializada.
+
+\begin lstlisting[style=php]
+$onlyofficeFormats = ['pdf', 'xls', 'xlsx', 'doc', 'docx', 'ppt', 'pptx'];
+if (in_array($extension, $onlyofficeFormats)) {
+    header('Location: onlyoffice_viewer.php?file=' . urlencode($file));
+    exit;
+}
+\end lstlisting
+
+\subsection{build_index.php}
+Script de construcción de índices que escanea el directorio de archivos y genera índices JSON para búsquedas rápidas. Implementa categorización de archivos y estadísticas de indexación.
+
+\begin lstlisting[style=php]
+function buildIndex($dir, $basePath, $depth = 0, &$files = null, &$folders = null, &$stats = null) {
+    if ($depth > MAX_RECURSION_DEPTH) return;
+    if (!is_dir($dir) || !is_readable($dir)) return;
+}
+\end lstlisting
+
+\subsection{onlyoffice_viewer.php}
+Integración con OnlyOffice Document Server para visualización de documentos dentro del navegador web. Configura parámetros de visualización y manejo de documentos compartidos.
+
+\begin lstlisting[style=php]
+$config = new \DocumentManager\Configuration($configDir);
+$docManager = new \DocumentManager\DocManager($config);
+$docManager->SetPath($fileName, 1);
+\end lstlisting
+
+\subsection{download.php}
+Servicio de descarga de archivos que verifica permisos de acceso y proporciona archivos desde el directorio de sistema.
+
+\begin lstlisting[style=php]
+$file = $_GET['file'] ?? '';
+$safePath = realpath(FILES_DIR . $file);
+header('Content-Disposition: attachment; filename="' . basename($safePath) . '"');
+readfile($safePath);
+\end lstlisting
+
+\subsection{serve_excel.php}
+Procesador de archivos Excel que convierte hojas de cálculo a imágenes utilizando Python para visualización en navegador.
+
+\begin lstlisting[style=php]
+$pythonScript = 'excel_to_images.py';
+$command = "python3 $pythonScript " . escapeshellarg($file);
+exec($command, $output, $returnCode);
+\end lstlisting
+
+\section{Componentes Frontend (Vistas HTML / PHP)}
+
+\subsection{index.php - Vista Principal}
+Interfaz de usuario del explorador de archivos con navegación de directorios, formularios de solicitud y controles de búsqueda. Implementa JavaScript embebido para interactividad y TailwindCSS para estilos.
+
+\begin lstlisting[style=html]
+<div class="bg-white rounded-lg shadow-sm border border-gray-200">
+    <div class="p-6">
+        <h2 class="text-xl font-semibold text-gray-900 mb-4">
+            Explorar Archivos
+        </h2>
+        <div id="file-explorer" class="space-y-2">
+        </div>
+    </div>
+</div>
+\end lstlisting
+
+\subsection{admin.php - Panel Administrativo}
+Interfaz administrativa para revisión de solicitudes con formularios de aprobación, rechazo y visualización de detalles de peticiones de usuarios.
+
+\begin lstlisting[style=html]
+<div class="bg-white p-6 rounded-lg shadow">
+    <h2 class="text-2xl font-bold mb-4">Panel Administrativo</h2>
+    <div id="requests-container">
+        <div class="request-item border-b py-4">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h3 class="font-semibold">Solicitud de {{$request['type']}}</h3>
+                    <p class="text-gray-600">{{$request['file']}}</p>
+                </div>
+                <div class="space-x-2">
+                    <button onclick="approveRequest({{$request['id']}})">Aprobar</button>
+                    <button onclick="rejectRequest({{$request['id']}})">Rechazar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+\end lstlisting
+
+\subsection{view.php - Visor de Documentos}
+Interfaz de visualización que muestra documentos PDF, imágenes y otros formatos soportados con controles de zoom y navegación.
+
+\begin lstlisting[style=html]
+<div id="document-viewer" class="w-full h-screen bg-gray-100">
+    <div class="h-full flex items-center justify-center">
+        @if($isImage)
+            <img src="{{$file}}" class="max-w-full max-h-full object-contain">
+        @else
+            <iframe src="{{$file}}" class="w-full h-full border-0"></iframe>
+        @endif
+    </div>
+</div>
+\end lstlisting
+
+\subsection{onlyoffice_viewer.php}
+Interfaz de integración con OnlyOffice que muestra documentos en el editor web colaborativo con controles de edición y compartición.
+
+\begin lstlisting[style=html]
+<div id="placeholder" style="width:100%; height:100vh; position:relative;">
+    <div id="editor" style="width:100%; height:100%;"></div>
+</div>
+<script type="text/javascript" src="{{$config['webApiConfiguration']['callbackUrl']}}"></script>
+\end lstlisting
+
+\section{Componentes JavaScript}
+
+\subsection{JavaScript Embebido en index.php}
+Funcionalidad de navegación dinámica de archivos, formularios de solicitud interactivos, filtros de búsqueda en tiempo real y actualización de vistas sin recarga de página.
+
+\begin lstlisting[style=javascript]
+function navigateToFolder(path) {
+    window.location.search = '?path=' + encodeURIComponent(path);
+}
+
+function showRequestForm(file, type) {
+    document.getElementById('request-file').value = file;
+    document.getElementById('request-type').value = type;
+    document.getElementById('request-modal').style.display = 'block';
+}
+
+function searchFiles(query) {
+    const results = document.getElementById('search-results');
+    if (query.length < 2) {
+        results.innerHTML = '';
+        return;
+    }
+    // Implementación de búsqueda
+}
+\end lstlisting
+
+\subsection{JavaScript Embebido en admin.php}
+Gestión de solicitudes administrativas, actualización de estados de peticiones, confirmación de acciones críticas y comunicación asíncrona con el servidor.
+
+\begin lstlisting[style=javascript]
+function approveRequest(requestId) {
+    if (confirm('¿Está seguro de aprobar esta solicitud?')) {
+        fetch('admin.php', {
+            method: 'POST',
+            body: new URLSearchParams({
+                'action': 'approve',
+                'request_id': requestId
+            })
+        }).then(response => response.json())
+          .then(data => {
+              if (data.success) {
+                  location.reload();
+              }
+          });
+    }
+}
+
+function rejectRequest(requestId, reason) {
+    fetch('admin.php', {
+        method: 'POST',
+        body: new URLSearchParams({
+            'action': 'reject',
+            'request_id': requestId,
+            'reason': reason
+        })
+    });
+}
+\end lstlisting
+
+\subsection{JavaScript Embebido en view.php}
+Controles de visualización de documentos, navegación entre páginas, zoom, rotación y descarga de archivos visualizados.
+
+\begin lstlisting[style=javascript]
+function zoomIn() {
+    let scale = parseFloat(document.getElementById('viewer').style.transform.replace('scale(', '')) || 1;
+    scale += 0.1;
+    document.getElementById('viewer').style.transform = `scale(${scale})`;
+}
+
+function downloadFile(file) {
+    window.location.href = 'download.php?file=' + encodeURIComponent(file);
+}
+\end lstlisting
+
+\section{Componentes de Estilo (CSS)}
+
+\subsection{TailwindCSS CDN}
+Framework de CSS utilizado para diseño responsivo y componentes de interfaz de usuario. Configuración mediante CDN para estilos predefinidos y utilidades CSS.
+
+\begin lstlisting[style=css]
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                colors: {
+                    primary: '#3B82F6',
+                    secondary: '#64748B'
+                }
+            }
+        }
+    }
+</script>
+\end lstlisting
+
+\subsection{Estilos Embebidos en index.php}
+Estilos específicos para el explorador de archivos que definen apariencia de elementos de lista, iconos de tipos de archivo, estados de selección y animaciones de transiciones.
+
+\begin lstlisting[style=css]
+.file-item {
+    @apply flex items-center p-3 hover:bg-gray-50 rounded-lg cursor-pointer transition-colors;
+}
+
+.folder-icon {
+    @apply text-blue-500 text-xl mr-3;
+}
+
+.file-icon {
+    @apply text-gray-500 text-xl mr-3;
+}
+
+.search-highlight {
+    @apply bg-yellow-200 font-semibold;
+}
+\end lstlisting
+
+\subsection{Estilos Embebidos en admin.php}
+Estilos para panel administrativo que definen apariencia de formularios de solicitud, indicadores de estado, botones de acción y mensajes de confirmación.
+
+\begin lstlisting[style=css]
+.admin-panel {
+    @apply max-w-6xl mx-auto bg-white rounded-lg shadow-lg;
+}
+
+.request-pending {
+    @apply border-yellow-300 bg-yellow-50;
+}
+
+.request-approved {
+    @apply border-green-300 bg-green-50;
+}
+
+.request-rejected {
+    @apply border-red-300 bg-red-50;
+}
+\end lstlisting
+
+\subsection{Estilos Embebidos en view.php}
+Estilos para visor de documentos que controlan presentación de contenido, controles de navegación, barra de herramientas y manejo de diferentes tipos de archivo.
+
+\begin lstlisting[style=css]
+.document-viewer {
+    @apply w-full h-screen overflow-auto bg-gray-100;
+}
+
+.viewer-controls {
+    @apply fixed bottom-4 right-4 bg-white rounded-lg shadow-lg p-2;
+}
+
+.pdf-page {
+    @apply mx-auto mb-4 shadow-lg;
+    max-width: calc(100vw - 2rem);
+}
+\end lstlisting
+
+\end{document}

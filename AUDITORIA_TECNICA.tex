@@ -1,0 +1,411 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[spanish]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\geometry{margin=2.5cm}
+\onehalfspacing
+
+% Configuración de listings para PHP
+\lstdefinelanguage{PHP}{
+  keywords={php,if,else,elseif,endif,while,endwhile,for,endfor,foreach,endforeach,function,return,class,interface,trait,use,namespace,const,define,array,session_start,include,require,isset,empty,die,exit,echo,print},
+  sensitive=false,
+  morecomment=[l]{//},
+  morecomment=[s]{/*}{*/},
+  morestring=[b]{"},
+  morestring=[b]{'}
+}
+
+% Configuración de listings para HTML
+\lstdefinelanguage{HTML}{
+  sensitive=false,
+  morecomment=[s]{<!--}{-->},
+  morestring=[b]{"},
+  morestring=[b]{'}
+}
+
+% Configuración de listings para JavaScript
+\lstdefinelanguage{JavaScript}{
+  keywords={var,let,const,function,if,else,for,while,return,new,typeof,this,class},
+  sensitive=false,
+  morecomment=[l]{//},
+  morecomment=[s]{/*}{*/},
+  morestring=[b]{"},
+  morestring=[b]{'}
+}
+
+% Configuración de listings para CSS
+\lstdefinelanguage{CSS}{
+  keywords={background,color,padding,margin,border,font,display,width,height},
+  sensitive=false,
+  morecomment=[s]{/*}{*/},
+  morestring=[b]{"},
+  morestring=[b]{'}
+}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  prebreak=\raisebox{0ex}[0ex][0ex]{\ensuremath{\hookleftarrow}},
+  backgroundcolor=\color{white},
+  rulecolor=\color{black},
+  frame=single,
+  frameround=tttt,
+  framexleftmargin=3mm,
+  framexrightmargin=3mm,
+  framesep=2mm,
+  xleftmargin=5mm,
+  xrightmargin=5mm,
+  showstringspaces=false,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape,
+  stringstyle=\ttfamily,
+  numberstyle=\scriptsize,
+  numbers=none
+}
+
+\title{\textbf{Documentación Técnica para Auditoría \\ Sistema de Gestión Integral}}
+\author{Auditoría Técnica}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\clearpage
+\tableofcontents
+\clearpage
+
+\section{Portada del Documento}
+
+\subsection*{Identificación del Sistema}
+\textbf{Nombre del Sistema:} Sistema de Gestión Integral (SGI) \\
+\textbf{Documento:} Documentación Técnica para Auditoría \\
+\textbf{Tecnologías Utilizadas:} PHP, HTML, CSS, JavaScript, Python, JSON, PHPMailer \\
+\textbf{Plataforma:} PHP nativo sin framework \\
+\textbf{Almacenamiento:} Sistema de archivos (D:\textbackslash) + archivos JSON \\
+\textbf{Servicios de Terceros:} OnlyOffice DocsAPI, PHPMailer (Gmail SMTP) \\
+\textbf{Fecha de Generación:} \today
+
+\section{Alcance del Documento}
+
+La presente documentación técnica cubre el análisis de auditoría de un sistema de gestión de archivos desarrollado en PHP con interfaz web. Se documentan los componentes backend (scripts PHP), componentes frontend (vistas HTML/PHP), módulos JavaScript embebidos, estilos CSS inline, y utilitarios en Python. Se incluye análisis de flujos de datos, persistencia en JSON, integración con OnlyOffice, y gestión de sesiones administrativas.
+
+\section{Descripción General del Sistema}
+
+El Sistema de Gestión Integral (SGI) es una aplicación web basada en PHP que implementa un explorador de archivos con capacidades administrativas, búsqueda indexada, visualización de documentos y gestión de solicitudes. El flujo general comprende: acceso de usuarios al portal mediante index.php, consulta del índice de archivos almacenado en data/file\_index.json, visualización de contenido mediante OnlyOffice o descarga directa, y para administradores, acceso al panel en admin.php para revisión y aprobación de solicitudes. La arquitectura persiste datos en archivos JSON bajo /data e integra PHPMailer para notificaciones.
+
+\section{Estructura del Proyecto}
+
+\subsection{Directorio Raíz}
+El directorio raíz contiene archivos PHP de punto de entrada (index.php, admin.php), scripts de mantenimiento (build\_index.php, scan\_system.php, cache\_cleanup.php), y endpoints especializados.
+
+\subsection{Subdirectorios}
+\begin{itemize}
+  \item /data/: Almacena metadatos en JSON (índices, configuración de iconos, carpetas de usuario, solicitudes pendientes)
+  \item /requests/: Directorio de almacenamiento de solicitudes de modificación y archivos subidos
+  \item /cache/: Directorio para archivos convertidos (Excel a PNG, PDFs temporales)
+  \item /uploads/: Directorio para archivos subidos por OnlyOffice
+  \item /svg/: Recursos vectoriales
+  \item /logs/: Registros de operaciones del sistema
+  \item /vendor/: Dependencias de Composer (PHPMailer)
+\end{itemize}
+
+\section{Componentes Backend (PHP)}
+
+\subsection{config.php}
+Módulo de configuración dinámica que detecta la ruta raíz del proyecto y calcula URLs web. Define constantes PROJECT\_ROOT, WEB\_PATH, FILES\_DIR.
+
+\begin{lstlisting}[language=PHP]
+if (!function_exists('getProjectRoot')) {
+    function getProjectRoot() {
+        $scriptPath = $_SERVER['SCRIPT_FILENAME'];
+        return dirname($scriptPath);
+    }
+}
+\end{lstlisting}
+
+\subsection{index.php}
+Archivo principal del portal que implementa explorador de archivos con búsqueda, filtrado y descarga. Carga configuración desde data/folder\_icons.json y gestiona índices persistentes.
+
+\begin{lstlisting}[language=PHP]
+define('FILES_DIR', 'D:\\');
+define('INDEX_FILE', 'data/file_index.json');
+define('INDEX_TTL', 86400);
+\end{lstlisting}
+
+\subsection{admin.php}
+Panel administrativo protegido por sesión que implementa autenticación, revisión de solicitudes, aprobación/rechazo, y notificaciones por email mediante PHPMailer.
+
+\begin{lstlisting}[language=PHP]
+function isAdminLoggedIn() {
+    return isset($_SESSION['admin_logged_in']) &&
+           $_SESSION['admin_logged_in'] === true;
+}
+\end{lstlisting}
+
+\subsection{build\_index.php}
+Script de construcción de índice que recorre directorios hasta profundidad máxima, categoriza archivos y persiste en data/file\_index.json con timestamp.
+
+\begin{lstlisting}[language=PHP]
+function buildIndex($dir, $basePath, $depth = 0) {
+    if ($depth > MAX_RECURSION_DEPTH) return;
+    if (!is_dir($dir) || !is_readable($dir)) return;
+}
+\end{lstlisting}
+
+\subsection{scan\_system.php}
+Script de barrido completo del sistema de archivos que genera índice exhaustivo con estadísticas por categoría y resumen de errores.
+
+\begin{lstlisting}[language=PHP]
+set_time_limit(0);
+ini_set('memory_limit', '2048M');
+scanDirectory(FILES_DIR, FILES_DIR, 0, $files, 
+              $folders, $stats);
+\end{lstlisting}
+
+\subsection{cache\_cleanup.php}
+Script que elimina archivos convertidos (Excel a PNG, PDFs) más antiguos que umbral configurable. Registra operaciones en logs/cleanup.log.
+
+\begin{lstlisting}[language=PHP]
+define('CACHE_DIR', __DIR__ . '/cache/converted/');
+define('MAX_AGE_DAYS', 7);
+\end{lstlisting}
+
+\subsection{folder\_navigator.php}
+Vista HTML/PHP que carga configuración de iconos desde JSON y renderiza grid de carpetas con navegación hacia index.php.
+
+\begin{lstlisting}[language=PHP]
+$folderConfig = json_decode(
+    file_get_contents('data/folder_icons.json'), true
+);
+\end{lstlisting}
+
+\subsection{onlyoffice\_viewer.php}
+Visor que integra OnlyOffice DocsAPI para visualización de Excel, Word, PDF. Valida contra path traversal y construye URL pública del archivo.
+
+\begin{lstlisting}[language=PHP]
+$realFilePath = realpath($fullpath);
+if (!$realFilePath || strpos($realFilePath, 
+    $realFilesDir) !== 0) {
+    die('Error: Acceso denegado');
+}
+\end{lstlisting}
+
+\subsection{view.php}
+Redireccionador que detecta extensión del archivo y enruta a visor apropiado o descarga. Soporta formatos JPEG, PNG, GIF, WebP, BMP, SVG.
+
+\begin{lstlisting}[language=PHP]
+if (in_array($extension, $onlyofficeFormats)) {
+    header('Location: onlyoffice_viewer.php?file=' .
+           urlencode($file));
+}
+\end{lstlisting}
+
+\subsection{view\_folder.php}
+Vista administrativa que lista contenido de carpeta con metadatos, solo para administradores.
+
+\begin{lstlisting}[language=PHP]
+if (!isset($_SESSION['admin_logged_in'])) {
+    http_response_code(403);
+    die('Acceso denegado');
+}
+\end{lstlisting}
+
+\subsection{view\_request.php}
+Vista que visualiza solicitudes pendientes, construye URL para OnlyOffice y detecta tipo de documento.
+
+\begin{lstlisting}[language=PHP]
+$supportedExts = ['pdf', 'doc', 'docx', 'odt', 
+                  'xls', 'xlsx', 'ods'];
+\end{lstlisting}
+
+\subsection{download.php}
+Endpoint de descarga que valida ruta contra path traversal y transmite contenido en bloques de 8KB.
+
+\begin{lstlisting}[language=PHP]
+$fullpath = FILES_DIR . ltrim($filepath, '/\\\\');
+if (strpos($fullpath, realpath(FILES_DIR)) !== 0) {
+    http_response_code(403);
+}
+\end{lstlisting}
+
+\subsection{download\_final.php}
+Endpoint de descarga para administradores que detecta MIME type usando finfo y valida sesión.
+
+\begin{lstlisting}[language=PHP]
+$finfo = finfo_open(FILEINFO_MIME_TYPE);
+$mimetype = finfo_file($finfo, $filepath);
+\end{lstlisting}
+
+\subsection{download\_request.php}
+Endpoint que descarga archivos de solicitud, limpia prefijo ID único y requiere sesión de administrador.
+
+\begin{lstlisting}[language=PHP]
+$clean_filename = preg_replace('/^[a-z0-9]+_/', '',
+                               basename($fullpath));
+\end{lstlisting}
+
+\subsection{serve\_excel.php}
+Endpoint especializado para servir archivos a OnlyOffice con headers MIME específicos por tipo.
+
+\begin{lstlisting}[language=PHP]
+$mimeTypes = [
+    'xlsx' => 'application/vnd.openxmlformats-office'.
+              'document.spreadsheetml.sheet'
+];
+\end{lstlisting}
+
+\section{Componentes Frontend (Vistas)}
+
+\subsection{index.php - Vista de Usuario}
+Renderiza árbol de navegación, barra de búsqueda con filtros, controles de ordenamiento y grilla de archivos con vistas en miniatura.
+
+\begin{lstlisting}[language=HTML]
+<input type="text" class="search-input"
+       placeholder="Buscar archivos..." />
+<div class="filter-container"></div>
+\end{lstlisting}
+
+\subsection{admin.php - Panel Administrativo}
+Tabla de solicitudes pendientes con estado, botones de acción, vista previa de documentos y campo de mensajes.
+
+\begin{lstlisting}[language=HTML]
+<table class="requests-table">
+    <thead><tr><th>Solicitud</th></tr></thead>
+</table>
+\end{lstlisting}
+
+\subsection{folder\_navigator.php - Navegador de Carpetas}
+Página que renderiza grid CSS de carpetas disponibles con icono, descripción y navegación clickeable.
+
+\begin{lstlisting}[language=HTML]
+<div class="folder-card">
+    <div class="folder-icon-wrapper"></div>
+</div>
+\end{lstlisting}
+
+\subsection{onlyoffice\_viewer.php - Visor OnlyOffice}
+Carga API de OnlyOffice e inicializa DocEditor en contenedor div con configuración de documento en modo lectura.
+
+\begin{lstlisting}[language=HTML]
+<div id="docEditor"></div>
+<script>
+var config = {
+    "documentType": "<?php echo $documentType; ?>"
+};
+</script>
+\end{lstlisting}
+
+\subsection{view.php - Redireccionador de Documentos}
+Detecta tipo de archivo: Office/PDF a OnlyOffice, imágenes a HTML, otros a descarga.
+
+\begin{lstlisting}[language=PHP]
+$onlyofficeFormats = ['pdf', 'xls', 'xlsx', 'ods',
+                      'doc', 'docx', 'odt'];
+\end{lstlisting}
+
+\section{Componentes JavaScript}
+
+\subsection{index.php - Búsqueda AJAX}
+Funciones para búsqueda en tiempo real, filtrado dinámico, ordenamiento y manipulación del DOM.
+
+\begin{lstlisting}[language=JavaScript]
+function performSearch(query, filters) {
+    var xhr = new XMLHttpRequest();
+    xhr.open('POST', 'search.php', true);
+}
+\end{lstlisting}
+
+\subsection{folder\_navigator.php - Navegación}
+Función que codifica parámetro de carpeta y redirige a index.php.
+
+\begin{lstlisting}[language=JavaScript]
+function navigateToFolder(folder) {
+    window.location.href = 'index.php?folder=' +
+                           encodeURIComponent(folder);
+}
+\end{lstlisting}
+
+\subsection{onlyoffice\_viewer.php - Inicialización}
+Funciones para inicialización de OnlyOffice API, detección de tipo de documento y manejo de errores.
+
+\begin{lstlisting}[language=JavaScript]
+if (window.DocsAPI && window.DocsAPI.DocEditor) {
+    new window.DocsAPI.DocEditor("docEditor", config);
+}
+\end{lstlisting}
+
+\section{Componentes CSS}
+
+\subsection{index.php - Estilos Principales}
+Layout responsive con CSS Grid, animaciones de hover, temas y responsividad mobile.
+
+\begin{lstlisting}[language=CSS]
+:root { --primary-color: #667eea; }
+.file-grid { display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+\end{lstlisting}
+
+\subsection{folder\_navigator.php - Tarjetas}
+Estilos de tarjetas con gradiente, sombra, transiciones CSS3 y efectos de hover.
+
+\begin{lstlisting}[language=CSS]
+.folder-card {
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s;
+}
+\end{lstlisting}
+
+\section{Componentes Python}
+
+\subsection{excel\_to\_images.py}
+Script que utiliza openpyxl para lectura de Excel y PIL para generación de PNG. Procesa múltiples hojas y genera nomenclatura sheet\_NNN.png.
+
+\begin{lstlisting}[language=Python]
+from openpyxl import load_workbook
+from PIL import Image, ImageDraw
+
+wb = load_workbook(excel_file, data_only=True)
+for sheet_idx, sheet_name in enumerate(wb.sheetnames):
+    ws = wb[sheet_name]
+\end{lstlisting}
+
+\section{Archivos de Datos Persistentes}
+
+\subsection{data/file\_index.json}
+Índice del sistema de archivos con timestamp, matriz de archivos/carpetas con propiedades (ruta, tamaño, categoría) y estadísticas.
+
+\subsection{data/file\_manager.json}
+Base de datos de solicitudes con ID único, solicitante, email, tipo, archivo y estado.
+
+\subsection{data/folder\_icons.json}
+Mapeo de carpetas a propiedades: FontAwesome, color hexadecimal, nombre personalizado.
+
+\section{Flujos de Datos Principales}
+
+\subsection{Búsqueda}
+Usuario accede index.php, se carga file\_index.json, búsqueda AJAX con filtros, resultados renderizados en grilla.
+
+\subsection{Visualización}
+Usuario selecciona archivo, view.php detecta extensión, redirige a onlyoffice\_viewer.php, serve\_excel.php proporciona archivo.
+
+\subsection{Solicitud}
+Usuario completa formulario, archivo se guarda en requests/, metadatos en file\_manager.json, email a administrador.
+
+\section{Configuración de Seguridad}
+
+\subsection{Validación de Rutas}
+Endpoints validan mediante realpath() y strpos() para prevenir path traversal.
+
+\subsection{Autenticación}
+Panel requiere sesión con flag admin\_logged\_in. Credenciales en admin.php.
+
+\subsection{MIME Types}
+Descarga establece Content-Type basado en extensión o finfo\_file().
+
+\end{document}

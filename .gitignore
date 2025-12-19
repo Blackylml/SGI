@@ -1,0 +1,18 @@
+# Dependencias
+/vendor/
+
+# Artefactos de ejecución
+/requests/
+/logs/*.log
+
+# Caché generada
+/cache/converted/*
+/cache/excel_images/*
+
+# Cargas temporales para OnlyOffice
+/uploads/onlyoffice/*
+!/uploads/onlyoffice/index.php
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db
